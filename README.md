@@ -24,4 +24,7 @@ Buka Apps Work, ketuk kapsul status sampai hijau. Izin lain dinyalakan sendiri l
 - Kartu pesan: ketuk untuk membuka chat, geser untuk membuang. Nyalakan di Pengaturan.
 
 ## Diuji otomatis
-Setiap push diuji di emulator Android 11 dan 14 (`e2e.sh`). HP asli, game, dan kartu pesan belum diuji otomatis.
+Setiap push diuji di emulator Android 11 dan 14 (`e2e.py`). HP asli, game, dan kartu pesan belum diuji otomatis.
+
+## Keterbatasan Android
+Aplikasi **Setelan**, dialog izin, dan sebagian aplikasi bank menyembunyikan semua jendela mengambang selama mereka terbuka, termasuk di dalam jendela. Itu aturan Android, bukan kerusakan. Tutup aplikasinya lewat notifikasi "Tutup semua".

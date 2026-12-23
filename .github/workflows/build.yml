@@ -19,6 +19,7 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: debug-keystore
+      - run: echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && mkdir -p ~/.android
       - run: gradle testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -51,4 +52,4 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_5
-          script: ./e2e.sh
+          script: python3 e2e.py

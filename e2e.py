@@ -135,7 +135,9 @@ if windows and bubbles:
         screen("7-panel")
         check("+ opens the app panel", panel_open())
         if way == "back":
-            print(sh("dumpsys window | grep -E 'mCurrentFocus|mTopFocusedDisplayId'"))
+            # a real back gesture starts with a touch on the phone screen, which moves the focus there
+            tap((width // 2, int(height * 0.19)))
+            time.sleep(1)
             sh("input keyevent BACK")
         else:
             tap((20, height // 2))
@@ -152,6 +154,28 @@ if windows and bubbles:
 sh("su 0 am start-foreground-service -n com.appswork/.FloatService -a stop")
 time.sleep(3)
 check("stop removes every window", overlays() == ([], []) and not on_window("deskclock"))
+
+# a message card, sent the way the notification listener sends it
+sh("su 0 am start-foreground-service -n com.appswork/.FloatService -a message "
+   f"--es package {contacts} --es title Rizal --es text Halo")
+time.sleep(3)
+screen("9-card")
+cards = overlays()[0]
+check("a message card appears", len(cards) == 1)
+if cards:
+    tap(center(cards[0]))
+    time.sleep(8)
+    check("tapping the card opens that app in a window", on_window("contacts"))
+sh("su 0 am start-foreground-service -n com.appswork/.FloatService -a stop")
+time.sleep(3)
+
+sh("am start -W -n com.appswork/.MainActivity")
+time.sleep(4)
+sh("input swipe 164 940 164 940 1500")
+time.sleep(3)
+screen("A-menu")
+sh("uiautomator dump /sdcard/u.xml")
+check("long press shows the menu", "Buat pintasan di layar utama" in sh("cat /sdcard/u.xml"))
 crashes = [b for b in sh("logcat -d -b crash").split("FATAL EXCEPTION") if "com.appswork" in b]
 check("no crash", not crashes)
 

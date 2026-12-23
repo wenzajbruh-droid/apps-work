@@ -53,3 +53,21 @@ jobs:
           target: google_apis
           profile: pixel_5
           script: python3 e2e.py
+
+  release:
+    needs: emulator
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AppsWork-apk
+      - run: |
+          mv app-debug.apk AppsWork.apk
+          gh release create "v0.2.${{ github.run_number }}" AppsWork.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Apps Work 0.2.${{ github.run_number }}" \
+            --notes "Lulus uji emulator Android 11 dan 14. Butuh Android 11 ke atas dan Shizuku. Hapus dulu versi lama kalau gagal dipasang."
+        env:
+          GH_TOKEN: ${{ github.token }}

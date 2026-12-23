@@ -3,10 +3,7 @@
 Jendela mengambang untuk HP Android yang tidak punya fiturnya. Butuh Android 11 ke atas.
 
 ## Unduh APK
-1. Buka tab **Actions** di repo ini (harus login GitHub).
-2. Buka build terbaru yang bertanda centang hijau.
-3. Di bagian **Artifacts**, unduh `AppsWork-apk`, lalu ekstrak zip-nya.
-4. Pasang `app-debug.apk`. Kalau versi lama menolak ditimpa, hapus dulu yang lama.
+Buka [Releases](https://github.com/wenzajbruh-droid/apps-work/releases/latest), unduh `AppsWork.apk`, lalu pasang. Kalau gagal dipasang, hapus dulu Apps Work versi lama.
 
 ## Aktifkan Shizuku
 1. Pasang Shizuku dari https://shizuku.rikka.app/download/

@@ -12,4 +12,7 @@ interface IShell {
     boolean launch(int id, String component) = 4;
     oneway void touch(int id, in MotionEvent event) = 5;
     oneway void back(int id) = 6;
+    // fixed commands only, never a command string from the app
+    void grantAccess(boolean notifications) = 7;
+    void setHeadsUp(boolean enabled) = 8;
 }

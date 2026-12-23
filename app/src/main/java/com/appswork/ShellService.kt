@@ -58,12 +58,27 @@ class ShellService(context: Context) : IShell.Stub() {
     override fun launch(id: Int, component: String): Boolean {
         // argument array, so nothing in the component name is read by a shell
         val process = ProcessBuilder(
-            "am", "start", "--display", id.toString(), "-f", "0x18000000", "-n", component
+            "am", "start", "--display", id.toString(), "-f", "0x10000000", "-n", component
         ).redirectErrorStream(true).start()
         val output = process.inputStream.bufferedReader().readText()
         val ok = process.waitFor() == 0 && !output.contains("Error") && !output.contains("Exception")
         if (!ok) Log.e("AppsWork", output)
         return ok
+    }
+
+    override fun grantAccess(notifications: Boolean) {
+        val app = BuildConfig.APPLICATION_ID
+        run("appops", "set", app, "SYSTEM_ALERT_WINDOW", "allow")
+        if (Build.VERSION.SDK_INT >= 33) run("pm", "grant", app, "android.permission.POST_NOTIFICATIONS")
+        if (notifications) run("cmd", "notification", "allow_listener", "$app/com.appswork.MessageListener")
+    }
+
+    override fun setHeadsUp(enabled: Boolean) {
+        run("settings", "put", "global", "heads_up_notifications_enabled", if (enabled) "1" else "0")
+    }
+
+    private fun run(vararg command: String) {
+        ProcessBuilder(*command).redirectErrorStream(true).start().apply { inputStream.readBytes() }.waitFor()
     }
 
     override fun touch(id: Int, event: MotionEvent) = inject(id, event)

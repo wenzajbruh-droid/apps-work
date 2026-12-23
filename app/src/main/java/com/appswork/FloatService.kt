@@ -208,7 +208,10 @@ class FloatService : Service() {
             }
             true
         }
-        root.addView(texture)
+        root.addView(texture, FrameLayout.LayoutParams(-1, -1).apply {
+            topMargin = dp(18)
+            bottomMargin = dp(28)
+        })
         addHandles(win)
 
         wm.addView(root, params)
@@ -297,6 +300,7 @@ class FloatService : Service() {
     // Invisible instead of removed, so the surface lives on and the app keeps running.
     private fun setMinimized(win: Win, minimized: Boolean) {
         win.minimized = minimized
+        if (minimized && win.display >= 0) runCatching { Shell.service?.hideKeyboard(win.display) }
         win.params.alpha = if (minimized) 0f else 1f
         win.params.flags = if (minimized) win.params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         else win.params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
@@ -339,7 +343,7 @@ class FloatService : Service() {
             this.gravity = Gravity.CENTER
             background = round(0x99151B33.toInt(), 12)
             contentDescription = name
-            win.root.addView(this, FrameLayout.LayoutParams(dp(32), dp(32), gravity))
+            win.root.addView(this, FrameLayout.LayoutParams(dp(48), dp(28), gravity))
         }
 
         // a wide invisible strip with a small pill drawn in it, so it is easy to grab
@@ -348,7 +352,7 @@ class FloatService : Service() {
             View(this).apply { background = round(0x99FFFFFF.toInt(), 4) },
             FrameLayout.LayoutParams(dp(56), dp(5), Gravity.CENTER),
         )
-        win.root.addView(move, FrameLayout.LayoutParams(dp(120), dp(22), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        win.root.addView(move, FrameLayout.LayoutParams(dp(120), dp(18), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         drag(move, win.params, win.root, onMove = {
             active = win
             layoutStack()

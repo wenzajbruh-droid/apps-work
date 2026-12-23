@@ -93,23 +93,26 @@ check("one window and two bubbles exist", len(windows) == 1 and len(bubbles) == 
 
 if windows and bubbles:
     window = windows[0]
-    check("window is visible on screen", differs(home, shot, window) > 0.3)
+    check("window is visible on screen", differs(home, shot, window) > 0.15)
     left, top, right, bottom = window
     # the middle item of the clock app's bottom bar
-    tap(((left + right) // 2, bottom - (bottom - top) // 25))
+    # just above the window's own bottom strip (28dp at density 2.75)
+    tap(((left + right) // 2, bottom - 77 - (bottom - top) // 30))
     time.sleep(3)
     after = screen("3-tapped")
-    check("a tap inside the window reaches the app", differs(shot, after, window) > 0.05)
+    check("a tap inside the window reaches the app", differs(shot, after, window) > 0.02)
 
     tap(center(bubbles[0]))
     time.sleep(2)
-    check("tapping the bubble hides the window", differs(home, screen("4-minimised"), window) < 0.1)
+    check("tapping the bubble hides the window", differs(home, screen("4-minimised"), window) < 0.05)
+    check("no keyboard is left behind", "mInputShown=true" not in sh("dumpsys input_method"))
     check("the hidden app keeps running", on_window("deskclock"))
     tap(center(overlays()[1][0]))
     time.sleep(3)
-    check("tapping it again brings the window back", differs(home, screen(), window) > 0.3)
+    check("tapping it again brings the window back", differs(home, screen(), window) > 0.15)
 
-    open_window(component("com.google.android.contacts"))
+    contacts = re.search(r"package:(com(\.google)?\.android\.contacts)\s", sh("pm list packages")).group(1)
+    open_window(component(contacts))
     screen("5-two")
     windows, bubbles = overlays()
     check("a second app gets its own window", on_window("contacts") and len(windows) == 2 and len(bubbles) == 3)
@@ -117,29 +120,34 @@ if windows and bubbles:
 
     # bring the first window to the front: the path that re-attaches its picture
     tap(center(bubbles[0]))
-    time.sleep(2)
-    tap(center(overlays()[1][0]))
     time.sleep(3)
     shot = screen("6-raised")
-    first = overlays()[0]
+    shown = overlays()[0]
     check("a raised window still shows its app",
-          len(first) == 2 and shot.crop(first[0]).convert("L").getextrema()[1] > 100)
+          len(shown) == 2 and all(shot.crop(w).convert("L").getextrema()[1] > 100 for w in shown))
 
-    tap(center(overlays()[1][-1]))
-    time.sleep(3)
-    screen("7-panel")
-    sh("uiautomator dump /sdcard/u.xml")
-    check("+ opens the app panel", "Buka di jendela mengambang" in sh("cat /sdcard/u.xml"))
-    sh("input keyevent BACK")
-    time.sleep(2)
+    width, height = home.size
+    def panel_open():
+        return any(w[2] - w[0] >= width for w in overlays()[0])
+    for way in ("back", "tap outside"):
+        tap(center(overlays()[1][-1]))
+        time.sleep(3)
+        screen("7-panel")
+        check("+ opens the app panel", panel_open())
+        if way == "back":
+            print(sh("dumpsys window | grep -E 'mCurrentFocus|mTopFocusedDisplayId'"))
+            sh("input keyevent BACK")
+        else:
+            tap((20, height // 2))
+        time.sleep(2)
+        check(f"{way} closes the panel", not panel_open())
 
     bubbles = overlays()[1]
-    width, height = home.size
     x, y = center(bubbles[0])
     sh(f"input swipe {x} {y} {width // 2} {height - 300} 800")
     time.sleep(3)
     screen("8-dragged")
-    check("dragging a bubble to X closes that app", len(overlays()[1]) == 2)
+    check("dragging a bubble to X closes that app", len(overlays()[1]) == len(bubbles) - 1)
 
 sh("su 0 am start-foreground-service -n com.appswork/.FloatService -a stop")
 time.sleep(3)

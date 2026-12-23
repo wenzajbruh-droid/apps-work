@@ -15,4 +15,5 @@ interface IShell {
     // fixed commands only, never a command string from the app
     void grantAccess(boolean notifications) = 7;
     void setHeadsUp(boolean enabled) = 8;
+    oneway void hideKeyboard(int id) = 9;
 }

@@ -64,6 +64,8 @@ class LauncherPanel(private val context: Context, private val open: (App) -> Uni
         wm.addView(dim, WindowManager.LayoutParams(
             -1, -1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, 0, PixelFormat.TRANSLUCENT,
         ))
+        dim.isFocusableInTouchMode = true
+        dim.requestFocus()
         view = dim
     }
 

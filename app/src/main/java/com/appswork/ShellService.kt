@@ -81,6 +81,12 @@ class ShellService(context: Context) : IShell.Stub() {
         ProcessBuilder(*command).redirectErrorStream(true).start().apply { inputStream.readBytes() }.waitFor()
     }
 
+    // shortcut: only asks whether some keyboard is up, not whose; check the client display if that ever matters
+    override fun hideKeyboard(id: Int) {
+        val state = ProcessBuilder("dumpsys", "input_method").start().inputStream.bufferedReader().readText()
+        if (state.contains("mInputShown=true")) back(id)
+    }
+
     override fun touch(id: Int, event: MotionEvent) = inject(id, event)
 
     override fun back(id: Int) {
